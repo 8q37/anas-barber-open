@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+*.tar.gz
+.wrangler/
+.cloudflare/
+.dev.vars*
+.env*
+!.env.example
+dist/server/
