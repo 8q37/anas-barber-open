@@ -102,7 +102,16 @@ function renderSavedRequest(){
  }
  const deposit=savedRequest.deposit,amount=`${new Intl.NumberFormat('en-US').format(deposit.amount)} ${lang==='ar'?'د.ع.':'IQD'}`;
  panel.innerHTML=`<div class="ready-state"><h3 class="panel-heading">${t('requestSaved')}</h3><p class="panel-note">${t('pendingConfirmation')}</p>${reference}<div class="payment-card"><div class="payment-card-head"><h4>${t('depositTitle')}</h4><strong>${esc(amount)}</strong></div><p class="hold-countdown"><span>${t('holdRemaining')}</span> <time id="hold-remaining" dir="ltr" aria-live="off"></time></p><div id="payment-details"><p class="panel-note">${t('paymentInstruction')}</p><label class="field" for="payment-account"><span>${t('paymentAccount')} · ${esc(deposit.provider)}</span><input id="payment-account" type="text" value="${esc(deposit.account)}" dir="ltr" readonly></label><button type="button" class="button button-outline copy-account" id="copy-account">${t('copyAccount')}</button><p class="copy-status" id="copy-status" role="status"></p><p class="panel-note">${t('depositManualNote')}</p>${savedRequest.whatsappUrl?`<a class="button receipt-whatsapp" href="${esc(savedRequest.whatsappUrl)}" target="_blank" rel="noopener noreferrer">${t('receiptWhatsapp')}${icon('wa')}</a>`:''}</div><div id="hold-expired" hidden><h4>${t('statusChecking')}</h4><p class="panel-note" id="hold-status-note">${t('statusCheckingBody')}</p><button type="button" class="button button-outline" id="retry-hold-status" hidden>${t('retryStatus')}</button>${requestFollowup()}</div></div></div>`;
- $('#copy-account').addEventListener('click',async()=>{if(Date.parse(savedRequest.expiresAt)<=Date.now())return;try{await navigator.clipboard.writeText(String(deposit.account));$('#copy-status').textContent=t('accountCopied');}catch{$('#payment-account').focus();$('#payment-account').select();$('#copy-status').textContent=t('copyFailed');}});
+ if (deposit.account === 'DEMO' && !savedRequest.whatsappUrl) {
+   const message = document.createElement('p');
+   message.className = 'panel-note';
+   message.setAttribute('role', 'status');
+   message.textContent = lang === 'ar'
+     ? 'حجز تجريبي فقط. لا تُحوّل أي مبلغ. يمكنك تجربة تأكيد الحجز من لوحة الإدارة.'
+     : 'Demo booking only. Do not transfer money. Try confirming this booking in the admin dashboard.';
+   $('#payment-details').replaceChildren(message);
+   $('.payment-card-head', panel).hidden = true;
+ } else $('#copy-account').addEventListener('click',async()=>{if(Date.parse(savedRequest.expiresAt)<=Date.now())return;try{await navigator.clipboard.writeText(String(deposit.account));$('#copy-status').textContent=t('accountCopied');}catch{$('#payment-account').focus();$('#payment-account').select();$('#copy-status').textContent=t('copyFailed');}});
  $('#retry-hold-status').addEventListener('click',()=>refreshSavedStatus(true));
  updateHoldCountdown();holdTimer=setInterval(()=>{updateHoldCountdown();if(dialog.open&&!document.hidden&&Date.now()-lastStatusAt>=20000)refreshSavedStatus();},1000);
 }
