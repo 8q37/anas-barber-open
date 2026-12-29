@@ -1,0 +1,9 @@
+{
+  "name": "Lather",
+  "author": "Parable",
+  "repository": "https://github.com/shellcat-com/lather",
+  "commit": "6ab1cf8642f3a8e9a75419dd2a1b961f9879e32d",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Parable",
+  "license_file": "lather-LICENSE.txt"
+}
